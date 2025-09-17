@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile PDF Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .create-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .create-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .print-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .success-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .document-preview {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            font-family: 'Times New Roman', serif;
+            line-height: 1.6;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .doc-header {
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .doc-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .doc-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .doc-info {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #444;
+        }
+
+        .doc-footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .form-title {
+                font-size: 20px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+                display: block;
+            }
+
+            .form-container {
+                box-shadow: none;
+                background: white;
+                padding: 0;
+                max-width: none;
+                width: 100%;
+                border-radius: 0;
+            }
+
+            .form-title,
+            .input-group,
+            .create-btn,
+            .print-btn,
+            .success-message {
+                display: none !important;
+            }
+
+            .document-preview {
+                display: block !important;
+                margin: 0;
+                padding: 20px;
+                border: none;
+                box-shadow: none;
+                background: white;
+            }
+
+            .doc-header {
+                border-bottom: 3px solid #333;
+            }
+
+            .doc-title {
+                color: #000;
+            }
+
+            .doc-info {
+                color: #000;
+            }
+
+            .doc-footer {
+                color: #000;
+                border-top: 1px solid #333;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1 class="form-title">📱 Mobile PDF Creator</h1>
+        
+        <div class="input-group">
+            <label for="nameInput" class="input-label">Enter Your Name:</label>
+            <input 
+                type="text" 
+                id="nameInput" 
+                class="name-input" 
+                placeholder="Your full name"
+            >
+        </div>
+
+        <button onclick="createDocument()" class="create-btn" id="createBtn" disabled>
+            📄 Create Document
+        </button>
+
+        <div class="success-message" id="successMessage">
+            ✅ Document created! You can now print it as PDF.
+        </div>
+
+        <button onclick="printDocument()" class="print-btn" id="printBtn">
+            🖨️ Print as PDF
+        </button>
+
+        <!-- Hidden Document Preview (shows only when printing) -->
+        <div class="document-preview" id="documentPreview">
+            <div class="doc-header">
+                <div class="doc-title">Personal Information Document</div>
+                <div class="doc-subtitle">Official Document</div>
+            </div>
+            
+            <div class="doc-info" id="docName">
+                <strong>Name:</strong> <span id="displayName"></span>
+            </div>
+            
+            <div class="doc-info" id="docDate">
+                <strong>Date Generated:</strong> <span id="displayDate"></span>
+            </div>
+            
+            <div class="doc-info" id="docTime">
+                <strong>Time Generated:</strong> <span id="displayTime"></span>
+            </div>
+            
+            <div class="doc-info">
+                <strong>Document Type:</strong> Personal Information Certificate
+            </div>
+            
+            <div class="doc-info">
+                <strong>Status:</strong> Verified and Generated
+            </div>
+
+            <div class="doc-footer">
+                This document was generated using Mobile PDF Creator<br>
+                Document ID: <span id="docId"></span><br>
+                Generated on: <span id="footerDateTime"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createDocument() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Please enter your name!');
+                return;
+            }
+
+            // Generate current date and time
+            const now = new Date();
+            const currentDate = now.toLocaleDateString();
+            const currentTime = now.toLocaleTimeString();
+            const docId = 'DOC-' + now.getTime();
+            const fullDateTime = now.toLocaleString();
+
+            // Fill the document preview with data
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayDate').textContent = currentDate;
+            document.getElementById('displayTime').textContent = currentTime;
+            document.getElementById('docId').textContent = docId;
+            document.getElementById('footerDateTime').textContent = fullDateTime;
+
+            // Show success message and print button
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('printBtn').style.display = 'block';
+
+            // Change create button text
+            document.getElementById('createBtn').textContent = '✅ Document Ready';
+            document.getElementById('createBtn').style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+        }
+
+        function printDocument() {
+            // This is the same method used in your BS Graphics invoice
+            window.print();
+        }
+
+        // Enable/disable create button based on input
+        document.getElementById('nameInput').addEventListener('input', function() {
+            const btn = document.getElementById('createBtn');
+            btn.disabled = !this.value.trim();
+        });
+
+        // Enter key support
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                createDocument();
+            }
+        });
+    </script>
+</body>
+</html>
